@@ -161,6 +161,8 @@ resuelve el SIGABRT histórico de apagado ni la aceptación de cada módulo.
 
 ## Pruebas
 
+Ejecuta estas comprobaciones desde la rama `dev`.
+
 ```bash
 python3 scripts/test_obelisk_artifacts.py -v
 ```

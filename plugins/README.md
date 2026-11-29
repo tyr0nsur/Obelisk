@@ -53,11 +53,6 @@ reads bounded UTF-8 texts during init and supports managed pause, resume, stop,
 start and reload. Its real-library fixture covers owner cleanup, argument routing,
 reply targeting and config reload; in-game client visibility is a separate check.
 
-The private `SuiteStore` library is an offline permission/wallet foundation. It is
-not linked into the live runtime or exposed as a public SDK service. Observed
-native identifiers do not establish trusted Steam/Epic principals, and stored
-credits do not imply verified inventory delivery.
-
 First-party packages keep disabled defaults (`enabled=false`,
 `allow_all_instances=false`, empty `instance_allowlist`), check required
 capabilities and slots, validate instance scoping, unregister handles on every

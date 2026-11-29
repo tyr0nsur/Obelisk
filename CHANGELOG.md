@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-rc.3
 
 - Add oMonitor for owner-only local process and observed session snapshots.
 - Add and test the C11 SDK command starter.

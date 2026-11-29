@@ -2,8 +2,10 @@ name: Obelisk CI
 
 on:
   pull_request:
+    branches: [main, dev]
   push:
-    branches: [main]
+    branches: [main, dev]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,20 +14,50 @@ jobs:
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - name: Check branch contents
+        run: |
+          case "$TARGET_BRANCH" in
+            dev) test -f tests/CMakeLists.txt ;;
+            main) test ! -d tests ;;
+          esac
       - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential cmake git libssl-dev libsqlite3-dev ninja-build
-      - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
-      - name: Build
-        run: cmake --build build --parallel 4
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
-      - name: Test tools
+      - name: Configure and build
         run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 4
+      - name: Run development tests
+        if: hashFiles('tests/CMakeLists.txt') != ''
+        run: |
+          ctest --test-dir build --output-on-failure --no-tests=error
           python3 -m unittest discover -s scripts -p 'test_obelisk_*.py'
+      - name: Verify release package
+        if: hashFiles('tests/CMakeLists.txt') == ''
+        shell: bash
+        run: |
+          release="$RUNNER_TEMP/obelisk-release"
+          scripts/package_release.sh v0.1.0-rc.3 build "$release"
+          (cd "$release" && sha256sum -c SHA256SUMS)
+          runtime="$release/runtime"
+          install -d -m 0700 "$runtime"
+          tar -xzf "$release/obelisk-v0.1.0-rc.3-linux-x86_64.tar.gz" --strip-components=1 -C "$runtime"
+          ldd "$runtime/lib/libobelisk.so" | tee "$release/runtime-libraries.txt"
+          if grep -F 'not found' "$release/runtime-libraries.txt"; then exit 1; fi
+          cmake -S examples/sdk_command_plugin -B "$release/command-example" -DCMAKE_PREFIX_PATH="$runtime/sdk"
+          cmake --build "$release/command-example"
+          printf 'int main(void) { return 0; }\n' | cc -x c -o "$release/ShooterGameServer" -
+          OBELISK_ROOT="$runtime" OBELISK_CONFIG_DIR="$runtime/config" OBELISK_INSTANCE_ID=package-check \
+            LD_PRELOAD="$runtime/lib/libobelisk.so" "$release/ShooterGameServer"
+          test -s "$runtime/config/oPing/config.json"
+          test -s "$runtime/config/oMonitor/config.json"
+      - name: Check installer syntax
+        run: |
           bash -n scripts/install_obelisk.sh
           bash -n scripts/install_obelisk_plugin.sh
+          bash -n scripts/package_release.sh

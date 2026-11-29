@@ -1,10 +1,31 @@
 # Contributing to Obelisk
 
-Use GitHub Issues for bugs and plugin proposals. Describe the expected behavior and provide the commit or tag, Linux distribution, and game version that apply. Report security issues privately through [SECURITY.md](SECURITY.md).
+Open an issue for a feature proposal or a change to the public SDK. A small bug fix can go straight to a pull request. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community rules and [SECURITY.md](SECURITY.md) for private vulnerability reports.
 
-1. Fork the repository and create a focused branch from `main`.
-2. Keep plugin ABI changes compatible with the existing table layout. Add a fixture for a behavior change when existing tests cannot cover it.
-3. Build and run CTest using the [README](README.md). Run `git diff --check` and include your validation results in the pull request.
-4. Open a pull request against `main`. Identify any test that requires a dedicated ARK instance.
+## Branches
 
-Use `good first issue` for scoped changes with a clear acceptance test and `help wanted` when a maintainer is looking for a contributor. Snapshot tags identify development baselines.
+- `main` carries the user-facing source, examples and documentation for release candidates.
+- `dev` carries development and the test suite. Fork from `dev` and open code pull requests against it.
+- Release pull requests target `main`. Promote reviewed source and documentation changes from `dev`, keeping development fixtures and test scripts on `dev`.
+
+## Code review
+
+- Keep each pull request focused. Explain the behavior change, link any issue, and give reviewers reproduction or verification steps.
+- Follow the surrounding style and use descriptive names. Use comments for ABI, lifetime or synchronization constraints that the code cannot explain by itself. Remove commented-out code and comments that restate an operation.
+- Check capabilities and table size before using an optional API slot. Preserve documented ABI layouts, callback lifetimes and instance-based activation.
+- Use synthetic fixture values. Keep credentials, server data, private endpoints and generated binaries out of the repository.
+- Update the relevant documentation when changing setup, public behavior or an SDK contract.
+
+## Checks
+
+Run these from a checkout of `dev` and include the results in your pull request.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+python3 -m unittest discover -s scripts -p 'test_obelisk_*.py'
+git diff --check
+```
+
+For behavior that depends on a dedicated server, report the tested game build and which checks were performed with a connected client.

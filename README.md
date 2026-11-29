@@ -1,23 +1,36 @@
+<p align="center"><img src="assets/obelisk.png" width="150" height="150" alt="Obelisk logo"></p>
+
 # Obelisk
 
-Obelisk is a Linux x86-64 runtime and C SDK for writing native server plugins for **ARK: Survival Evolved**. It provides versioned plugin entry points, command registration and replies, and cooperative plugin lifecycle controls. The native adapter targets specific ARK dedicated-server builds.
+A native plugin runtime and C SDK for **ARK: Survival Evolved** dedicated servers on **Linux x86-64**.
 
-This development snapshot adds the `oMonitor` process monitor and a C11 command starter. `oMonitor` publishes process metrics and observed session data in an owner-only local snapshot. Live compatibility still depends on the server executable and should be verified on a test instance.
+[Download the release candidate](https://github.com/tyr0nsur/Obelisk/releases/tag/v0.1.0-rc.3) · [Install Obelisk](docs/INSTALL.md) · [Build a plugin](docs/SDK_QUICKSTART.md) · [Contribute](CONTRIBUTING.md)
 
-## Build and test
+## What you can do
 
-Install a C++20 compiler, Git, CMake 3.22+, OpenSSL and SQLite development headers. CMake fetches pinned copies of fmt, spdlog and subhook on first configure.
+- Run native plugins through a versioned C API.
+- Add chat commands and send replies to the player who invoked them. The included `oPing` plugin demonstrates `/ping`.
+- Collect local process metrics and observed session events with `oMonitor`.
+- Manage the lifecycle of plugins that support cooperative unloading.
+
+## Get started
+
+The release candidate includes the runtime, C SDK, `oPing` and `oMonitor`. The binary package targets Ubuntu 24.04 on x86-64. The native command adapter requires the exact ASE dedicated-server executable listed in the [installation guide](docs/INSTALL.md). Try the candidate on a test instance before rolling it out to other servers.
+
+Developing your own plugin? The [C11 command starter](examples/sdk_command_plugin/) shows command matching, directed replies and cooperative cleanup.
+
+## Build from source
+
+Install a C++20 toolchain, Git, CMake 3.22+, and the OpenSSL and SQLite development packages. A fresh build fetches pinned copies of fmt, spdlog and subhook.
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+scripts/install_obelisk.sh --build-dir "$PWD/build" "$HOME/obelisk"
+scripts/install_obelisk_plugin.sh build/plugins/oPing/oPing.so "$HOME/obelisk"
+scripts/install_obelisk_plugin.sh build/plugins/oMonitor/oMonitor.so "$HOME/obelisk"
 ```
 
-Stage the runtime and SDK in a test directory with `scripts/install_obelisk.sh --build-dir build --dry-run <absolute-path>`. Review the output and remove `--dry-run` to stage the files. Install the game server separately. Stage the monitor with `scripts/install_obelisk_plugin.sh build/plugins/oMonitor/oMonitor.so <absolute-path>` using the same runtime root. Before enabling it on a test instance, make its configuration directory owner-only (`0700`) and owned by the game process user. See [plugin activation](docs/PLUGIN_LIFECYCLE_OPERATIONS.md).
+## Project links
 
-Start a plugin from the [SDK guide](docs/SDK_QUICKSTART.md) or the [C11 command example](examples/sdk_command_plugin/README.md). The [plugin architecture](docs/PLUGIN_ARCHITECTURE.md) describes the ABI and lifecycle.
-
-## Collaborate
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for pull requests and checks, and [SECURITY.md](SECURITY.md) for private vulnerability reports. The runtime and SDK use the [MIT license](LICENSE).
+[Changelog](CHANGELOG.md) · [Report a bug](https://github.com/tyr0nsur/Obelisk/issues/new/choose) · [Security reports](SECURITY.md) · [MIT license](LICENSE)
