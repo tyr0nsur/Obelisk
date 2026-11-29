@@ -22,7 +22,7 @@ sha256sum -c SHA256SUMS &&
   tar -xzf obelisk-v0.1.0-rc.3-linux-x86_64.tar.gz --strip-components=1 -C "$HOME/obelisk"
 ```
 
-The archive includes `lib/`, `plugins/` and `sdk/`. Install the ARK dedicated server separately. For plugin development, point CMake at the extracted `sdk/` prefix.
+The archive includes `lib/`, `plugins/`, `sdk/` and the initial configuration directories. Install the ARK dedicated server separately. For plugin development, point CMake at the extracted `sdk/` prefix.
 
 ## Start a test instance
 
@@ -35,7 +35,7 @@ export OBELISK_INSTANCE_ID=example
 export LD_PRELOAD="$OBELISK_ROOT/lib/libobelisk.so"
 ```
 
-On first start the runtime seeds disabled plugin configurations under `config/<plugin-id>/config.json`. Stop the test instance before editing them. For oMonitor, set `config/oMonitor` to mode `0700` and make it owned by the game service user. Use real directories for its ancestors, with ownership limited to root or the game service user and without group or public write access. Run `chmod 0700 "$HOME/obelisk/config/oMonitor"` after the first launch. Set the plugin configuration to the JSON below.
+On first start the runtime seeds disabled plugin configurations under `config/<plugin-id>/config.json`. Stop the test instance before editing them. For oMonitor, set `config/oMonitor` to mode `0700` and make it owned by the game service user. Use real directories for its ancestors, with ownership limited to root or the game service user and without group or public write access. The release archive supplies that mode. For a source install, create the directory with `install -d -m 0700 "$HOME/obelisk/config/oMonitor"` before the first launch. Set the plugin configuration to the JSON below.
 
 ```json
 {
