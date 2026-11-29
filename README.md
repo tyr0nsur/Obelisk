@@ -27,6 +27,8 @@ Install a C++20 toolchain, Git, CMake 3.22+, and the OpenSSL and SQLite developm
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 scripts/install_obelisk.sh --build-dir "$PWD/build" "$HOME/obelisk"
+scripts/install_obelisk_plugin.sh build/plugins/oPing/oPing.so "$HOME/obelisk"
+scripts/install_obelisk_plugin.sh build/plugins/oMonitor/oMonitor.so "$HOME/obelisk"
 ```
 
 ## Project links

@@ -31,9 +31,23 @@ jobs:
           python3 -m unittest discover -s scripts -p 'test_obelisk_*.py'
       - name: Verify release package
         if: hashFiles('tests/CMakeLists.txt') == ''
+        shell: bash
         run: |
-          scripts/package_release.sh v0.1.0-rc.3 build "$RUNNER_TEMP/obelisk-release"
-          (cd "$RUNNER_TEMP/obelisk-release" && sha256sum -c SHA256SUMS)
+          release="$RUNNER_TEMP/obelisk-release"
+          scripts/package_release.sh v0.1.0-rc.3 build "$release"
+          (cd "$release" && sha256sum -c SHA256SUMS)
+          runtime="$release/runtime"
+          install -d -m 0700 "$runtime"
+          tar -xzf "$release/obelisk-v0.1.0-rc.3-linux-x86_64.tar.gz" --strip-components=1 -C "$runtime"
+          ldd "$runtime/lib/libobelisk.so" | tee "$release/runtime-libraries.txt"
+          if grep -F 'not found' "$release/runtime-libraries.txt"; then exit 1; fi
+          cmake -S examples/sdk_command_plugin -B "$release/command-example" -DCMAKE_PREFIX_PATH="$runtime/sdk"
+          cmake --build "$release/command-example"
+          printf 'int main(void) { return 0; }\n' | cc -x c -o "$release/ShooterGameServer" -
+          OBELISK_ROOT="$runtime" OBELISK_CONFIG_DIR="$runtime/config" OBELISK_INSTANCE_ID=package-check \
+            LD_PRELOAD="$runtime/lib/libobelisk.so" "$release/ShooterGameServer"
+          test -s "$runtime/config/oPing/config.json"
+          test -s "$runtime/config/oMonitor/config.json"
       - name: Check installer syntax
         run: |
           bash -n scripts/install_obelisk.sh

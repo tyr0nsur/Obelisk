@@ -20,11 +20,12 @@ cmake --install "$build" --prefix "$package/sdk" --component SDK
 
 test -f "$package/lib/libobelisk.so"
 install -m 0755 "$build/_deps/subhook-build/libsubhook.so" "$package/lib/"
-install -d "$package/plugins" "$package/licenses"
+install -d "$package/plugins" "$package/licenses" "$package/scripts"
 for plugin in oPing oMonitor; do
     install -m 0755 "$build/plugins/$plugin/$plugin.so" "$package/plugins/"
 done
 
+install -m 0755 "$repo/scripts/obelisk_plugin_ctl.py" "$package/scripts/"
 install -m 0644 "$repo/LICENSE" "$package/LICENSE"
 install -m 0644 "$repo/docs/INSTALL.md" "$package/INSTALL.md"
 install -m 0644 "$repo/docs/licenses/nlohmann-json.txt" "$package/licenses/nlohmann-json.txt"
