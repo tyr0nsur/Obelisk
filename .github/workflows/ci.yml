@@ -14,8 +14,16 @@ jobs:
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
     steps:
       - uses: actions/checkout@v6
+      - name: Check branch contents
+        run: |
+          case "$TARGET_BRANCH" in
+            dev) test -f tests/CMakeLists.txt ;;
+            main) test ! -d tests ;;
+          esac
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -27,7 +35,7 @@ jobs:
       - name: Run development tests
         if: hashFiles('tests/CMakeLists.txt') != ''
         run: |
-          ctest --test-dir build --output-on-failure
+          ctest --test-dir build --output-on-failure --no-tests=error
           python3 -m unittest discover -s scripts -p 'test_obelisk_*.py'
       - name: Verify release package
         if: hashFiles('tests/CMakeLists.txt') == ''

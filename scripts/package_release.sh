@@ -21,6 +21,7 @@ cmake --install "$build" --prefix "$package/sdk" --component SDK
 test -f "$package/lib/libobelisk.so"
 install -m 0755 "$build/_deps/subhook-build/libsubhook.so" "$package/lib/"
 install -d "$package/plugins" "$package/licenses" "$package/scripts"
+install -d -m 0700 "$package/config" "$package/config/oMonitor"
 for plugin in oPing oMonitor; do
     install -m 0755 "$build/plugins/$plugin/$plugin.so" "$package/plugins/"
 done
