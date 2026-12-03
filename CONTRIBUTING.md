@@ -6,7 +6,7 @@ Open an issue for a feature proposal or a change to the public SDK. A small bug 
 
 - `main` carries the user-facing source, examples and documentation for release candidates.
 - `dev` carries development and the test suite. Fork from `dev` and open code pull requests against it.
-- Release pull requests target `main`. Promote reviewed source and documentation changes from `dev`, keeping development fixtures and test scripts on `dev`.
+- Start release branches from the current `main` and open release pull requests against it. Select the reviewed source and documentation changes from `dev`. If a commit mixes those changes with tests or development prototypes, carry over the user-facing changes and keep the rest on `dev`.
 
 ## Code review
 
@@ -29,3 +29,7 @@ git diff --check
 ```
 
 For behavior that depends on a dedicated server, report the tested game build and which checks were performed with a connected client.
+
+## Release candidates
+
+Tag the reviewed commit on `main` with a tag such as `v0.1.0-rc.4`. CI builds and verifies the Linux archive using that tag and saves the archive and `SHA256SUMS` together. Use those files for the GitHub pre-release and update the download and matching SDK source links for the new candidate.
