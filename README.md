@@ -4,13 +4,19 @@
 
 A native plugin runtime and C SDK for **ARK: Survival Evolved** dedicated servers on **Linux x86-64**.
 
-[Download the release candidate](https://github.com/tyr0nsur/Obelisk/releases/tag/v0.1.0-rc.3) · [Install Obelisk](docs/INSTALL.md) · [Build a plugin](docs/SDK_QUICKSTART.md) · [Contribute](CONTRIBUTING.md)
+[Install Obelisk](docs/INSTALL.md) · [Build a plugin](docs/SDK_QUICKSTART.md) · [Contribute](CONTRIBUTING.md)
+
+## Current release candidate
+
+**v0.1.0-rc.3** is available for Ubuntu 24.04 on x86-64. [Linux archive](https://github.com/tyr0nsur/Obelisk/releases/download/v0.1.0-rc.3/obelisk-v0.1.0-rc.3-linux-x86_64.tar.gz) · [SHA256SUMS](https://github.com/tyr0nsur/Obelisk/releases/download/v0.1.0-rc.3/SHA256SUMS) · [Release notes](https://github.com/tyr0nsur/Obelisk/releases/tag/v0.1.0-rc.3)
+
+GitHub lists this candidate under [Releases](https://github.com/tyr0nsur/Obelisk/releases) with the **Pre-release** label. The **Latest** label becomes available with a full release.
 
 ## What you can do
 
 - Run native plugins through a versioned C API.
 - Add chat commands and send replies to the player who invoked them. The included `oPing` plugin demonstrates `/ping`.
-- Collect local process metrics and observed session events with `oMonitor`.
+- Collect local process metrics with `oMonitor`. Session observations require the native adapter.
 - Manage the lifecycle of plugins that support cooperative unloading.
 
 ## Get started

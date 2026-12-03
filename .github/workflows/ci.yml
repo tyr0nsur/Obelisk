@@ -5,6 +5,7 @@ on:
     branches: [main, dev]
   push:
     branches: [main, dev]
+    tags: ['v*-rc.*']
   workflow_dispatch:
 
 permissions:
@@ -15,14 +16,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
+      TARGET_BRANCH: ${{ github.base_ref || (github.ref_type == 'tag' && 'main') || github.ref_name }}
+      PACKAGE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.0-rc.1' }}
     steps:
       - uses: actions/checkout@v6
       - name: Check branch contents
         run: |
           case "$TARGET_BRANCH" in
             dev) test -f tests/CMakeLists.txt ;;
-            main) test ! -d tests ;;
+            main)
+              test ! -d tests
+              test -z "$(git ls-files 'scripts/test_*.py' 'scripts/check_*_benchmark.py' 'services/Suite*' 'docs/SUITE_*')"
+              ;;
           esac
       - name: Install build dependencies
         run: |
@@ -42,11 +47,14 @@ jobs:
         shell: bash
         run: |
           release="$RUNNER_TEMP/obelisk-release"
-          scripts/package_release.sh v0.1.0-rc.3 build "$release"
+          archive="obelisk-$PACKAGE_TAG-linux-x86_64.tar.gz"
+          scripts/package_release.sh "$PACKAGE_TAG" build "$release"
           (cd "$release" && sha256sum -c SHA256SUMS)
           runtime="$release/runtime"
           install -d -m 0700 "$runtime"
-          tar -xzf "$release/obelisk-v0.1.0-rc.3-linux-x86_64.tar.gz" --strip-components=1 -C "$runtime"
+          tar -xzf "$release/$archive" --strip-components=1 -C "$runtime"
+          grep -Fx "archive=$archive" "$runtime/INSTALL.md"
+          test -s "$runtime/PLUGIN_LIFECYCLE_OPERATIONS.md"
           ldd "$runtime/lib/libobelisk.so" | tee "$release/runtime-libraries.txt"
           if grep -F 'not found' "$release/runtime-libraries.txt"; then exit 1; fi
           cmake -S examples/sdk_command_plugin -B "$release/command-example" -DCMAKE_PREFIX_PATH="$runtime/sdk"
@@ -56,6 +64,15 @@ jobs:
             LD_PRELOAD="$runtime/lib/libobelisk.so" "$release/ShooterGameServer"
           test -s "$runtime/config/oPing/config.json"
           test -s "$runtime/config/oMonitor/config.json"
+      - name: Save candidate package
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v6
+        with:
+          name: obelisk-${{ env.PACKAGE_TAG }}-linux-x86_64
+          path: |
+            ${{ runner.temp }}/obelisk-release/obelisk-${{ env.PACKAGE_TAG }}-linux-x86_64.tar.gz
+            ${{ runner.temp }}/obelisk-release/SHA256SUMS
+          if-no-files-found: error
       - name: Check installer syntax
         run: |
           bash -n scripts/install_obelisk.sh
