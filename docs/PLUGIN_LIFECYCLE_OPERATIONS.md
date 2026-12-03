@@ -1,9 +1,8 @@
 # Native plugin operator lifecycle
 
-The operator requested start, pause, resume, stop and reload after the first
-real-client command milestone. These operations control a plugin generation;
-the native chat and ProcessEvent hooks remain installed for the process lifetime.
-This is a private runtime facility, separate from the public plugin C API.
+The local operator socket supports start, pause, resume, stop and reload for
+cooperative plugins. These operations control a plugin generation. The native
+chat and ProcessEvent hooks remain installed for the lifetime of the process.
 
 ## Local operator control
 
